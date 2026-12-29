@@ -2,6 +2,12 @@
 
 在 GitHub 上找一个适合自己动手的 Issue。项目提供中文搜索面板和一份认领前的检查清单。
 
+## 使用方法
+
+下载 [index.html](index.html)，用浏览器打开，选择项目语言和任务标签，点击「在 GitHub 查看结果」。搜索会排除已归档的仓库，按最近更新排序。
+
+页面在本地生成搜索链接，不需要安装依赖或配置令牌。点击链接后才会访问 GitHub。
+
 ## 从哪里开始
 
 - [适合入门且无人指派的 Issue](https://github.com/issues?q=is%3Aissue%20is%3Aopen%20archived%3Afalse%20no%3Aassignee%20label%3A%22good%20first%20issue%22%20sort%3Aupdated-desc)
