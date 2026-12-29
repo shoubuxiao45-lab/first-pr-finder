@@ -62,6 +62,18 @@ def check(browser, width):
                 f'updated:>={start} sort:updated-desc'
             )
 
+    repo = page.locator("#repo")
+    original = search_terms(page)
+    repo.fill("  Octo-cat/Hello_World.js  ")
+    scoped = original.replace("archived:false", "archived:false repo:Octo-cat/Hello_World.js")
+    assert search_terms(page) == scoped
+    repo.fill("https://github.com/Octo-cat/Hello_World.js/")
+    assert search_terms(page) == scoped
+    page.click("#docs")
+    assert search_terms(page) == scoped.replace("help wanted", "documentation")
+    page.click("#docs")
+    assert search_terms(page) == scoped
+
     # Exercise both permission outcomes without changing the system clipboard.
     page.evaluate("""Object.defineProperty(navigator, 'clipboard', {
         value: { writeText: async text => { window.savedLink = text; } }
@@ -74,11 +86,39 @@ def check(browser, width):
     page.click("#copy")
     expect(page.locator("#manual")).to_be_visible()
     expect(page.locator("#manual")).to_have_value(link)
+    for invalid in (
+        "owner", "owner/", "-owner/name", "a--b/name", "owner/..", "owner/name.git",
+        "owner/name is:closed", "owner/name?tab=readme", "owner/name#anchor",
+        "https://github.com/owner/name/issues/1", "http://github.com/owner/name",
+        "https://github.com.example.org/owner/name", "https://github.com@other.org/a/b",
+        "a" * 40 + "/name", "owner/" + "b" * 101,
+    ):
+        repo.fill(invalid)
+        expect(repo).to_have_attribute("aria-invalid", "true")
+        expect(page.locator("#repo-error")).to_contain_text("owner/repo")
+        expect(page.locator("#copy")).to_be_disabled()
+        expect(page.locator("#results")).to_have_attribute("aria-disabled", "true")
+        assert page.locator("#results").get_attribute("href") is None
+        expect(page.locator("#manual")).to_be_hidden()
+        expect(page.locator("#status")).to_be_empty()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    repo.fill("a" * 39 + "/" + "b" * 100)
+    expect(page.locator("#repo-error")).to_be_empty()
+    expect(page.locator("#copy")).to_be_enabled()
+    assert "repo:" + repo.input_value() in search_terms(page)
+    repo.fill("   ")
+    assert search_terms(page) == original
     for field in ["days", "label", "language"]:
         page.select_option("#" + field, "")
     expect(page.locator("#manual")).to_be_hidden()
     expect(page.locator("#status")).to_be_empty()
     assert search_terms(page) == "is:issue is:open archived:false sort:updated-desc"
+    repo.fill("octocat/Hello-World")
+    page.reload()
+    assert repo.input_value() == ""
+    assert search_terms(page) == (
+        'is:issue is:open archived:false label:"good first issue" no:assignee sort:updated-desc'
+    )
     assert not errors, errors
     page.close()
     print(f"{width}px passed")
