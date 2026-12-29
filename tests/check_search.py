@@ -113,7 +113,7 @@ def check_sharing(page):
         expect(manual).to_be_hidden()
 
 
-def check_keyboard(browser):
+def check_keyboard(browser, english=False):
     for scheme, forced in [("light", "none"), ("dark", "none"), ("dark", "active")]:
         page = browser.new_page(color_scheme=scheme, forced_colors=forced)
         page.goto(PAGE)
@@ -121,7 +121,7 @@ def check_keyboard(browser):
             expect(page.locator("html")).to_have_css("color-scheme", scheme)
         else:
             expect(page.locator("body")).to_have_css("background-image", "none")
-        for selector in ("#docs", "#active", "#language", "#label", "#days", "#repo",
+        for selector in ("#locale", "#docs", "#active", "#language", "#label", "#days", "#repo",
                          "#unassigned", "#unlinked", "#reset-filters", "#results", "#copy",
                          "#share", "footer a"):
             page.keyboard.press("Tab")
@@ -129,16 +129,117 @@ def check_keyboard(browser):
             expect(control).to_be_focused()
             expect(control).to_have_css("outline-style", "solid")
             expect(control).to_have_css("outline-width", "3px")
+            if selector == "#locale" and english:
+                page.keyboard.press("Enter")
+                expect(control).to_be_focused()
+                expect(page.locator("html")).to_have_attribute("lang", "en")
             if selector == "#docs":
                 page.keyboard.press("Space")
                 expect(control).to_have_attribute("aria-pressed", "true")
+        widths = (320, 390, 561, 621, 768, 1280) if english else (320, 390, 768, 1280)
+        page.check("#unlinked")
+        page.fill("#repo", "a" * 39 + "/" + "b" * 100)
+        for width in widths:
+            page.set_viewport_size({"width": width, "height": 840})
+            search_terms(page)
         page.fill("#repo", "invalid")
         expect(page.locator("#repo-error")).not_to_be_empty()
-        for width in (320, 390, 768, 1280):
+        for width in widths:
             page.set_viewport_size({"width": width, "height": 840})
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        lang = page.locator("html").get_attribute("lang")
         page.close()
-        print(f"Keyboard and invalid state passed ({scheme}, forced colors {forced})")
+        print(f"Keyboard and layout passed ({lang}, {scheme}, forced colors {forced})")
+
+
+def check_locale(browser):
+    page = browser.new_page(locale="en-US", viewport={"width": 320, "height": 840})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(PAGE + "#language=C%23&label=bug&days=30&repo=octo%2Ftest&unlinked=1")
+    switch = page.locator("#locale")
+    expect(switch).to_have_text("English")
+    expect(page.locator("html")).to_have_attribute("lang", "zh-CN")
+    original = search_terms(page)
+    original_url = page.url
+    page.click("#docs")
+    page.click("#active")
+    filtered = search_terms(page)
+    switch.click()
+    expect(switch).to_have_text("中文")
+    expect(switch).to_have_attribute("lang", "zh-CN")
+    expect(page.get_by_role("group", name="Quick filters")).to_be_visible()
+    expect(page.get_by_role("combobox", name="Language")).to_have_value("C#")
+    expect(page.locator("#share-hint")).to_contain_text("include the repository name")
+    assert search_terms(page) == filtered
+    assert page.url == original_url
+    page.click("#docs")
+    page.click("#active")
+    assert search_terms(page) == original
+
+    page.evaluate("""Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: async text => { window.savedLink = text; } }
+    })""")
+    page.click("#share")
+    expect(page.locator("#status")).to_contain_text("Filter link copied")
+    shared = page.evaluate("window.savedLink")
+    assert urlsplit(shared).query == "lang=en"
+    switch.click()
+    expect(page.locator("#status")).to_contain_text("已复制筛选链接")
+    page.click("#share")
+    assert page.evaluate("window.savedLink") == shared.replace("?lang=en", "")
+    page.evaluate("() => { navigator.clipboard.writeText = () => new Promise(ok => window.finishCopy = ok) }")
+    page.click("#copy")
+    switch.click()
+    page.evaluate("() => window.finishCopy()")
+    expect(page.locator("#status")).to_contain_text("GitHub search link copied")
+    page.evaluate("() => { navigator.clipboard.writeText = async () => { throw Error('denied') } }")
+    manual = page.locator("#manual")
+    for button, kind in [("#share", "Filter"), ("#copy", "Search")]:
+        page.click(button)
+        expect(manual).to_be_focused()
+        expect(manual).to_have_attribute("aria-label", kind + " link to copy manually")
+        value = manual.input_value()
+        switch.click()
+        expect(page.locator("#status")).to_contain_text("手动复制")
+        switch.click()
+        expect(manual).to_have_value(value)
+        expect(manual).to_have_attribute("aria-label", kind + " link to copy manually")
+        expect(page.locator("#status")).to_contain_text("manually")
+
+    page.fill("#repo", "bad")
+    switch.click()
+    expect(page.locator("#repo-error")).to_contain_text("请输入")
+    switch.click()
+    expect(page.locator("#repo-error")).to_contain_text("Enter owner/repo")
+    expect(page.locator("#share")).to_be_disabled()
+    expect(page.locator("#copy")).to_be_disabled()
+    assert page.evaluate(r"""!/[\u4e00-\u9fff]/.test([
+        document.title, document.querySelector('meta[name=description]').content,
+        document.querySelector('form').innerText, document.querySelector('footer').innerText,
+        ...[...document.querySelectorAll('option, h1, header p')].map(n => n.textContent),
+        ...[...document.querySelectorAll('[aria-label], [placeholder]')].map(n => n.ariaLabel || n.placeholder)
+    ].join(''))""")
+    page.evaluate("location.hash = 'days=8'")
+    expect(page.locator("#status")).to_contain_text("Invalid filter link")
+    switch.click()
+    expect(page.locator("#status")).to_contain_text("无效")
+    switch.click()
+    page.click("#reset-filters")
+    expect(page.locator("#status")).to_be_empty()
+    expect(page.locator("html")).to_have_attribute("lang", "en")
+    page.reload()
+    expect(page.locator("html")).to_have_attribute("lang", "zh-CN")
+    page.goto(PAGE + "?lang=en#" + urlsplit(shared).fragment)
+    expect(page.locator("html")).to_have_attribute("lang", "en")
+    assert search_terms(page) == original
+    page.goto(PAGE + "?lang=en#days=8")
+    expect(page.locator("#status")).to_contain_text("Invalid filter link")
+    page.goto(PAGE + "?lang=unknown")
+    expect(page.locator("html")).to_have_attribute("lang", "zh-CN")
+    assert not errors, errors
+    page.close()
+    print("Language switching passed")
 
 
 def check(browser, width):
@@ -258,6 +359,8 @@ if __name__ == "__main__":
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(channel=os.getenv("CHROME_CHANNEL") or None)
         check_keyboard(browser)
+        check_keyboard(browser, english=True)
+        check_locale(browser)
         for screen_width in (320, 390, 768, 1280):
             check(browser, screen_width)
         browser.close()
