@@ -8,6 +8,8 @@
 
 页面在本地生成搜索链接，不需要安装依赖或配置令牌。点击链接后才会访问 GitHub。
 
+想优先找近期有讨论的任务，可以把「最近更新」设为 7、30 或 90 天。日期按 UTC 计算，包含今天。更新时间也可能来自标签变更等操作，请点进 Issue 确认维护者近期是否有回复。
+
 ## 从哪里开始
 
 - [适合入门且无人指派的 Issue](https://github.com/issues?q=is%3Aissue%20is%3Aopen%20archived%3Afalse%20no%3Aassignee%20label%3A%22good%20first%20issue%22%20sort%3Aupdated-desc)

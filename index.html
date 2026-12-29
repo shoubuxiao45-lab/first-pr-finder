@@ -20,7 +20,7 @@
     p { margin: 0 }
     header p { color: #c8d8db }
     form { background: white; border-radius: 0 0 24px 24px; box-shadow: 0 16px 48px #152c3910 }
-    .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 18px }
+    .fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px }
     label { display: block; font-weight: 600 }
     select, input, a { font: inherit; accent-color: var(--teal) }
     select {
@@ -37,7 +37,7 @@
     a:hover { background: #074f45 }
     :focus-visible { outline: 3px solid #d68300; outline-offset: 3px }
     footer { color: var(--dim); font-size: 14px; padding-top: 18px }
-    @media (max-width: 560px) { .fields { grid-template-columns: 1fr; gap: 10px } }
+    @media (max-width: 620px) { .fields { grid-template-columns: 1fr; gap: 10px } }
   </style>
 </head>
 <body>
@@ -73,11 +73,19 @@
             <option value="">不限标签</option>
           </select>
         </label>
+        <label>最近更新
+          <select id="days">
+            <option value="">不限时间</option>
+            <option value="7">最近 7 天</option>
+            <option value="30">最近 30 天</option>
+            <option value="90">最近 90 天</option>
+          </select>
+        </label>
       </div>
       <label class="check"><input id="unassigned" type="checkbox" checked>只看尚未指派的任务</label>
       <div class="preview">
         <span>GitHub 搜索条件</span>
-        <output id="query" for="language label unassigned"></output>
+        <output id="query" for="language label days unassigned"></output>
       </div>
       <a id="results" target="_blank" rel="noopener noreferrer">在 GitHub 查看结果 ↗</a>
       <noscript>请启用 JavaScript，或使用 README 中的搜索链接。</noscript>
@@ -87,6 +95,13 @@
   <script>
     const byId = id => document.getElementById(id);
 
+    // Count today as day one, using UTC to match GitHub's date filters.
+    function startDate(days, today = new Date()) {
+      const start = new Date(today);
+      start.setUTCDate(start.getUTCDate() - days + 1);
+      return start.toISOString().slice(0, 10);
+    }
+
     function updateSearch() {
       const terms = ['is:issue', 'is:open', 'archived:false'];
       const language = byId('language').value;
@@ -94,6 +109,8 @@
       if (language) terms.push('language:' + language);
       if (label) terms.push('label:"' + label + '"');
       if (byId('unassigned').checked) terms.push('no:assignee');
+      const days = Number(byId('days').value);
+      if (days) terms.push('updated:>=' + startDate(days));
       terms.push('sort:updated-desc');
 
       const query = terms.join(' ');
@@ -105,6 +122,7 @@
 
     byId('filters').addEventListener('change', updateSearch);
     window.addEventListener('pageshow', updateSearch);
+    window.addEventListener('focus', updateSearch);
     updateSearch();
   </script>
 </body>
