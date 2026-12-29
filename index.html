@@ -58,7 +58,7 @@
     .shortcuts button[aria-pressed="true"] { background: #d9f6e9; border-color: var(--teal) }
     .shortcuts button[aria-pressed="true"] svg { display: none }
     .shortcuts button[aria-pressed="true"]::before { content: "✓"; width: 17px }
-    .shortcuts span { font-size: 13px; color: var(--dim) }
+    .shortcuts > span { font-size: 13px; color: var(--dim) }
     .shortcuts svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7 }
     .actions a { flex: 1; background: var(--teal); color: white; border-color: var(--teal); text-decoration: none }
     .actions a[href]:hover { background: #074f45 }
@@ -70,8 +70,20 @@
     #status:not(:empty) { margin-top: 10px }
     footer a { color: var(--teal); text-underline-offset: 3px; white-space: nowrap }
     :focus-visible { outline: 3px solid #984900; outline-offset: 3px }
+    #locale {
+      margin-left: auto; padding: 5px 10px; border-radius: 20px; border-color: #779a9f;
+      font: 600 14px/1.5 system-ui, sans-serif; background: transparent; color: white;
+    }
+    #locale:hover { background: #ffffff18; border-color: currentColor }
+    #locale:focus-visible { outline-color: #ffcb74 }
     footer { color: var(--dim); font-size: 14px; padding-top: 18px }
-    @media (max-width: 620px) { .fields { grid-template-columns: 1fr; gap: 10px } }
+    @media (max-width: 620px) {
+      .fields { grid-template-columns: 1fr; gap: 10px }
+      html:lang(en) .actions > * { padding-inline: 6px; font-size: 15px }
+    }
+    @media (max-width: 360px) {
+      html:lang(en) .actions button { font-size: 13px }
+    }
     @media (max-width: 560px) {
       .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
       .actions a { grid-column: 1 / -1 }
@@ -80,7 +92,7 @@
     @media (max-width: 480px) {
       .shortcuts { gap: 8px; margin-bottom: 16px }
       .shortcuts button { padding: 10px; font-size: 14px }
-      .shortcuts span { width: 100% }
+      .shortcuts > span { width: 100% }
     }
 
     @media (prefers-color-scheme: dark) {
@@ -118,7 +130,7 @@
       .actions a[href] { color: LinkText; text-decoration: underline }
       .actions :is(a[aria-disabled="true"], button:disabled) { color: GrayText; border-color: GrayText }
       #repo[aria-invalid="true"] { border: 3px double CanvasText }
-      :focus-visible { outline-color: Highlight }
+      :focus-visible, #locale:focus-visible { outline-color: Highlight }
     }
   </style>
 </head>
@@ -131,82 +143,127 @@
           <path d="M5 8v8m14 0v-5a6 6 0 0 0-6-6h-2m4-4-4 4 4 4"/>
         </svg>
         FIRST PR FINDER
+        <button type="button" id="locale" lang="en" hidden>English</button>
       </div>
-      <h1>找一个适合你的开源任务</h1>
-      <p>选择熟悉的语言和任务类型，去 GitHub 查看仍未关闭的 Issue。</p>
+      <h1 data-en="Find your first GitHub issue">找一个适合你的开源任务</h1>
+      <p data-en="Choose a language and a label to find open issues on GitHub.">选择熟悉的语言和任务类型，去 GitHub 查看仍未关闭的 Issue。</p>
     </header>
     <form id="filters">
       <div class="shortcuts" role="group" aria-label="快捷筛选">
         <button type="button" id="docs" aria-pressed="false" aria-controls="label">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2h8l4 4v12H4zM11 2v5h5M7 10h6M7 14h5"/></svg>
-          只改文档
+          <span data-en="Docs only">只改文档</span>
         </button>
         <button type="button" id="active" aria-pressed="false" aria-controls="days">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 10h4l3-7 4 14 3-7h4"/></svg>
-          近期活跃
+          <span data-en="Last 7 days">近期活跃</span>
         </button>
-        <span>文档会替换当前标签，近期指最近 7 天。</span>
+        <span data-en="“Docs only” sets the label to documentation.">文档会替换当前标签，近期指最近 7 天。</span>
       </div>
       <div class="fields">
-        <label>项目语言
+        <label><span data-en="Language">项目语言</span>
           <select id="language">
-            <option value="">不限语言</option>
+            <option value="" data-en="Any language">不限语言</option>
             <option>Python</option><option>JavaScript</option><option>TypeScript</option>
             <option>Go</option><option>Rust</option><option>Java</option>
             <option>C</option><option>C++</option><option>C#</option>
             <option>Swift</option><option>Kotlin</option><option>Ruby</option><option>PHP</option>
           </select>
         </label>
-        <label>任务标签
+        <label><span data-en="Issue label">任务标签</span>
           <select id="label">
-            <option value="good first issue">新手友好</option>
-            <option value="documentation">文档改进</option>
-            <option value="help wanted">需要帮助</option>
-            <option value="bug">修复缺陷</option>
-            <option value="">不限标签</option>
+            <option value="good first issue" data-en="Good first issue">新手友好</option>
+            <option value="documentation" data-en="Documentation">文档改进</option>
+            <option value="help wanted" data-en="Help wanted">需要帮助</option>
+            <option value="bug" data-en="Bug">修复缺陷</option>
+            <option value="" data-en="Any label">不限标签</option>
           </select>
         </label>
-        <label>最近更新
+        <label><span data-en="Last updated">最近更新</span>
           <select id="days">
-            <option value="">不限时间</option>
-            <option value="7">最近 7 天</option>
-            <option value="30">最近 30 天</option>
-            <option value="90">最近 90 天</option>
+            <option value="" data-en="Any time">不限时间</option>
+            <option value="7" data-en="Last 7 days">最近 7 天</option>
+            <option value="30" data-en="Last 30 days">最近 30 天</option>
+            <option value="90" data-en="Last 90 days">最近 90 天</option>
           </select>
         </label>
       </div>
-      <label class="scope" for="repo">指定仓库<span>留空搜索所有仓库</span></label>
+      <label class="scope" for="repo"><strong data-en="Repository">指定仓库</strong><span data-en="Leave blank to search all repositories">留空搜索所有仓库</span></label>
       <input id="repo" type="text" placeholder="owner/repo 或粘贴仓库网址"
         spellcheck="false" autocapitalize="none" aria-describedby="repo-error">
       <p id="repo-error" role="alert"></p>
       <div class="availability">
-        <label class="check"><input id="unassigned" type="checkbox" checked>只看尚未指派的任务</label>
-        <label class="check"><input id="unlinked" type="checkbox" aria-describedby="link-hint">排除已关联 PR 的任务</label>
+        <label class="check"><input id="unassigned" type="checkbox" checked><span data-en="Unassigned issues only">只看尚未指派的任务</span></label>
+        <label class="check"><input id="unlinked" type="checkbox" aria-describedby="link-hint"><span data-en="Exclude issues with linked PRs">排除已关联 PR 的任务</span></label>
       </div>
-      <p id="link-hint" hidden>仅排除已建立关闭关联的 PR，评论里提到的进展仍需手动查看。</p>
+      <p id="link-hint" data-en="This only excludes PRs linked to close an issue. Check the comments for other work in progress." hidden>仅排除已建立关闭关联的 PR，评论里提到的进展仍需手动查看。</p>
       <div class="preview">
         <div class="preview-heading">
-          <span>GitHub 搜索条件</span>
-          <button type="button" id="reset-filters">恢复默认</button>
+          <span data-en="GitHub query">GitHub 搜索条件</span>
+          <button type="button" id="reset-filters" data-en="Reset filters">恢复默认</button>
         </div>
         <output id="query" for="language label days repo unassigned unlinked"></output>
       </div>
       <div class="actions">
-        <a id="results" target="_blank" rel="noopener noreferrer">在 GitHub 查看结果 ↗</a>
-        <button type="button" id="copy" aria-describedby="share-hint">复制搜索链接</button>
-        <button type="button" id="share" aria-describedby="share-hint">分享筛选</button>
+        <a id="results" target="_blank" rel="noopener noreferrer" data-en="View on GitHub ↗">在 GitHub 查看结果 ↗</a>
+        <button type="button" id="copy" aria-describedby="share-hint" data-en="Copy search link">复制搜索链接</button>
+        <button type="button" id="share" aria-describedby="share-hint" data-en="Share filters">分享筛选</button>
       </div>
       <p id="share-hint"></p>
       <p id="status" role="status"></p>
       <input type="text" id="manual" readonly hidden aria-label="可手动复制的搜索链接">
       <noscript>请启用 JavaScript，或使用 README 中的搜索链接。</noscript>
     </form>
-    <footer>无人指派的任务也可能有人在做。动手前，先看最新讨论、关联的 PR 和项目贡献指南。
-      <a href="https://github.com/shoubuxiao45-lab/first-pr-finder" target="_blank" rel="noopener noreferrer">项目源码 ↗</a>
+    <footer><span data-en="Someone may already be working on an unassigned issue. Check recent comments, linked PRs and the project’s contribution guidelines before you start.">无人指派的任务也可能有人在做。动手前，先看最新讨论、关联的 PR 和项目贡献指南。</span>
+      <a href="https://github.com/shoubuxiao45-lab/first-pr-finder" target="_blank" rel="noopener noreferrer" data-en="Source code ↗">项目源码 ↗</a>
     </footer>
   </main>
   <script>
     const byId = id => document.getElementById(id);
+    const locale = byId('locale');
+    let english = false;
+    const text = (zh, en) => english ? en : zh;
+
+    // Keep the original Chinese text in the markup. Only translate display text,
+    // leaving input values, shortcut history and the shared URL untouched.
+    const translations = [...document.querySelectorAll('[data-en]')].map(node =>
+      [node, 'textContent', node.textContent, node.dataset.en]
+    );
+    function translateProperty(node, property, en) {
+      translations.push([node, property, node[property], en]);
+    }
+    translateProperty(document, 'title', 'First PR Finder · Find an open issue');
+    translateProperty(document.querySelector('meta[name="description"]'), 'content',
+      'Find open GitHub issues by language, label and last update. Copy a search link or share editable filters.');
+    translateProperty(document.querySelector('.shortcuts'), 'ariaLabel', 'Quick filters');
+    translateProperty(byId('repo'), 'placeholder', 'owner/repo or a GitHub URL');
+    locale.hidden = false;
+    function setEnglish(enabled) {
+      english = enabled;
+      document.documentElement.lang = text('zh-CN', 'en');
+      locale.lang = text('en', 'zh-CN');
+      locale.textContent = text('English', '中文');
+      for (const [node, property, zh, en] of translations) node[property] = text(zh, en);
+      updateSearch();
+      showStatus(statusKey);
+    }
+    locale.addEventListener('click', () => setEnglish(!english));
+
+    const messages = {
+      invalid: ['分享链接中的筛选条件无效，已恢复默认。', 'Invalid filter link. Default filters restored.'],
+      shared: ['已复制筛选链接，打开后可以继续调整。', 'Filter link copied. Open it to edit the filters.'],
+      copied: ['已复制，可粘贴到浏览器或发给朋友。', 'GitHub search link copied.'],
+      manual: ['浏览器未允许自动复制，请手动复制下方链接。', 'Your browser blocked copying. Copy the link below manually.'],
+    };
+    let statusKey = '';
+    function showStatus(key) {
+      statusKey = key;
+      const manualShare = key === 'manualShare';
+      byId('status').textContent = key ? text(...messages[manualShare ? 'manual' : key]) : '';
+      byId('manual').setAttribute('aria-label', manualShare
+        ? text('可手动复制的筛选链接', 'Filter link to copy manually')
+        : text('可手动复制的搜索链接', 'Search link to copy manually'));
+    }
 
     // Count today as day one, using UTC to match GitHub's date filters.
     function startDate(days, today = new Date()) {
@@ -232,7 +289,8 @@
       for (const id of checks) params.set(id, byId(id).checked ? '1' : '0');
       const repo = parseRepo(byId('repo').value.trim());
       if (repo) params.set('repo', repo);
-      return 'https://shoubuxiao45-lab.github.io/first-pr-finder/#' + params;
+      const page = 'https://shoubuxiao45-lab.github.io/first-pr-finder/';
+      return page + (english ? '?lang=en' : '') + '#' + params;
     }
 
     // Validate the whole fragment before applying anything, including repo scope.
@@ -262,15 +320,15 @@
       }
       for (const sync of syncShortcuts) sync();
       updateSearch();
-      if (!params) byId('status').textContent = '分享链接中的筛选条件无效，已恢复默认。';
+      if (!params) showStatus('invalid');
     }
 
     let copyRequest = 0;
     function clearCopy() {
       copyRequest++;
-      byId('status').textContent = '';
       byId('manual').hidden = true;
       byId('manual').value = '';
+      showStatus('');
     }
 
     function updateSearch() {
@@ -296,20 +354,20 @@
       const results = byId('results');
       byId('repo').setAttribute('aria-invalid', String(invalid));
       const error = byId('repo-error');
-      if (invalid && !error.textContent) {
-        error.textContent = '请输入 owner/repo 或 https://github.com/owner/repo，或清空此栏。';
-      } else if (!invalid) {
-        error.textContent = '';
-      }
+      const message = invalid ? text('请输入 owner/repo 或 https://github.com/owner/repo，或清空此栏。',
+        'Enter owner/repo or https://github.com/owner/repo, or clear this field.') : '';
+      if (error.textContent !== message) error.textContent = message;
       byId('copy').disabled = invalid;
       byId('share').disabled = invalid;
       byId('share-hint').textContent = repo
-        ? '两种链接都会包含仓库名。若不想透露，请先清空「指定仓库」。'
-        : '分享筛选会复制可编辑的链接，打开时按当天日期计算时间范围。';
+        ? text('两种链接都会包含仓库名。若不想透露，请先清空「指定仓库」。',
+          'Both links include the repository name. Clear the Repository field to keep it private.')
+        : text('分享筛选会复制可编辑的链接，打开时按当天日期计算时间范围。',
+          '“Share filters” copies an editable link. The date range updates each time you open it.');
       results.setAttribute('aria-disabled', String(invalid));
       if (invalid) {
         results.removeAttribute('href');
-        byId('query').value = '请先检查仓库格式';
+        byId('query').value = text('请先检查仓库格式', 'Check the repository format first.');
         clearCopy();
         return;
       }
@@ -359,12 +417,11 @@
       try {
         await navigator.clipboard.writeText(link);
         if (request !== copyRequest) return;
-        byId('status').textContent = share ? '已复制筛选链接，打开后可以继续调整。' : '已复制，可粘贴到浏览器或发给朋友。';
+        showStatus(share ? 'shared' : 'copied');
       } catch {
         if (request !== copyRequest) return;
-        byId('status').textContent = '浏览器未允许自动复制，请手动复制下方链接。';
-        manual.setAttribute('aria-label', share ? '可手动复制的筛选链接' : '可手动复制的搜索链接');
         manual.value = link;
+        showStatus(share ? 'manualShare' : 'manual');
         manual.hidden = false;
         manual.focus();
         manual.select();
@@ -384,6 +441,7 @@
     window.addEventListener('pageshow', updateSearch);
     window.addEventListener('focus', updateSearch);
     restoreFilters();
+    if (new URLSearchParams(location.search).get('lang') === 'en') setEnglish(true);
   </script>
 </body>
 </html>
