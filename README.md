@@ -1,0 +1,17 @@
+# First PR Finder
+
+在 GitHub 上找一个适合自己动手的 Issue。项目提供中文搜索面板和一份认领前的检查清单。
+
+## 从哪里开始
+
+- [适合入门且无人指派的 Issue](https://github.com/issues?q=is%3Aissue%20is%3Aopen%20archived%3Afalse%20no%3Aassignee%20label%3A%22good%20first%20issue%22%20sort%3Aupdated-desc)
+- [需要补充文档的 Issue](https://github.com/issues?q=is%3Aissue%20is%3Aopen%20archived%3Afalse%20no%3Aassignee%20label%3Adocumentation%20sort%3Aupdated-desc)
+
+## 认领前检查
+
+1. 阅读仓库的 `CONTRIBUTING.md`，确认是否欢迎这类修改、是否需要先征得维护者同意。
+2. 查看最新讨论和关联的 PR。无人指派也可能已经有人在做。
+3. 确认自己能复现问题或验证改动，并能用一句话描述完成条件。
+4. 一次只解决一个问题，在 PR 中写清修改原因、关联的 Issue 和验证步骤。
+
+搜索语法见 [GitHub 文档](https://docs.github.com/zh/search-github/searching-on-github/searching-issues-and-pull-requests)。
