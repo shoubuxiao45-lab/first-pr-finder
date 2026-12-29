@@ -1,6 +1,6 @@
 # First PR Finder
 
-**[打开在线版](https://shoubuxiao45-lab.github.io/first-pr-finder/)** · [下载单文件版](https://github.com/shoubuxiao45-lab/first-pr-finder/raw/refs/heads/main/index.html)
+**[打开在线版](https://shoubuxiao45-lab.github.io/first-pr-finder/)** · [下载单文件版](https://github.com/shoubuxiao45-lab/first-pr-finder/raw/refs/heads/main/index.html) · [第一次提 PR](docs/first-pr.md)
 
 用中文筛选适合第一次贡献的 GitHub Issue。选好项目语言后，试试[最近一周更新的文档任务](https://shoubuxiao45-lab.github.io/first-pr-finder/#label=documentation&days=7&unassigned=1&unlinked=1)，可以直接排除已指派或已关联 PR 的 Issue。
 
@@ -49,6 +49,12 @@
 4. 一次只解决一个问题，在 PR 中写清修改原因、关联的 Issue 和验证步骤。
 
 搜索语法见 [GitHub 文档](https://docs.github.com/zh/search-github/searching-on-github/searching-issues-and-pull-requests)。
+
+## 找到任务之后
+
+[跟着一个真实的下载链接修复学提 PR](docs/first-pr.md)。从核对发布文件名开始，看看怎样在网页上建分支、检查改动和回复评审。最后附有查看贡献记录的方法。
+
+如果你在用 First PR Finder 时遇到问题，欢迎[按贡献指南反馈或提交改进](CONTRIBUTING.md)。请用公开示例替代私有仓库名。
 
 ## 本地验证
 
