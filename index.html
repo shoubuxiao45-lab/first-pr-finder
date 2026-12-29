@@ -24,12 +24,17 @@
     .fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px }
     label { display: block; font-weight: 600 }
     select, input, a, button { font: inherit; accent-color: var(--teal) }
-    select {
+    select, #repo {
       display: block; width: 100%; background: white; padding: 10px;
       border: 1px solid #a7babd; border-radius: 10px; margin: 7px 0; color: var(--ink); font-weight: 400;
     }
     .check { font-weight: 400; margin-top: 14px; cursor: pointer }
-    input { width: 18px; height: 18px; margin: 0 8px 0 0; vertical-align: -3px }
+    .check input { width: 18px; height: 18px; margin: 0 8px 0 0; vertical-align: -3px }
+    .scope { display: flex; align-items: baseline; gap: 4px 10px; flex-wrap: wrap; margin-top: 10px }
+    .scope span { color: var(--dim); font-size: 13px; font-weight: 400 }
+    #repo::placeholder { color: #607379 }
+    #repo[aria-invalid="true"] { border-color: #ae3525; background: #fff8f6 }
+    #repo-error { color: #a52819; font-size: 14px; overflow-wrap: anywhere }
     .preview { margin: 24px 0 18px; border-radius: 12px; background: #edf6f3; padding: 14px 18px }
     .preview span { font-size: 13px; font-weight: 600; color: var(--teal) }
     output { display: block; overflow-wrap: anywhere; font: 14px/1.65 ui-monospace, Consolas, monospace; margin-top: 4px }
@@ -50,7 +55,10 @@
     .shortcuts span { font-size: 13px; color: var(--dim) }
     .shortcuts svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7 }
     .actions a { flex: 1; background: var(--teal); color: white; border-color: var(--teal); text-decoration: none }
-    .actions a:hover { background: #074f45 }
+    .actions a[href]:hover { background: #074f45 }
+    .actions :is(a[aria-disabled="true"], button:disabled) {
+      background: #edf1f1; color: #536670; border-color: #ccd6d7; cursor: not-allowed;
+    }
     #manual { width: 100%; padding: 8px 10px; font: 14px monospace; margin-top: 12px }
     #status { font-size: 14px; color: var(--teal) }
     #status:not(:empty) { margin-top: 10px }
@@ -119,10 +127,14 @@
           </select>
         </label>
       </div>
+      <label class="scope" for="repo">指定仓库<span>留空搜索所有仓库</span></label>
+      <input id="repo" type="text" placeholder="owner/repo 或粘贴仓库网址"
+        spellcheck="false" autocapitalize="none" aria-describedby="repo-error">
+      <p id="repo-error" role="alert"></p>
       <label class="check"><input id="unassigned" type="checkbox" checked>只看尚未指派的任务</label>
       <div class="preview">
         <span>GitHub 搜索条件</span>
-        <output id="query" for="language label days unassigned"></output>
+        <output id="query" for="language label days repo unassigned"></output>
       </div>
       <div class="actions">
         <a id="results" target="_blank" rel="noopener noreferrer">在 GitHub 查看结果 ↗</a>
@@ -146,10 +158,21 @@
       return start.toISOString().slice(0, 10);
     }
 
+    function parseRepo(value) {
+      const match = /^(?:https:\/\/github\.com\/)?([a-z0-9-]{1,39})\/([a-z0-9._-]{1,100})\/?$/i.exec(value);
+      if (!match) return null;
+      const [, owner, name] = match;
+      if (/^-|--|-$/.test(owner) || /^(\.|\.\.)$|\.git$/i.test(name)) return null;
+      return owner + '/' + name;
+    }
+
     function updateSearch() {
       const terms = ['is:issue', 'is:open', 'archived:false'];
       const language = byId('language').value;
       const label = byId('label').value;
+      const input = byId('repo').value.trim();
+      const repo = input ? parseRepo(input) : '';
+      if (repo) terms.push('repo:' + repo);
       if (language) terms.push('language:' + language);
       if (label) terms.push('label:"' + label + '"');
       if (byId('unassigned').checked) terms.push('no:assignee');
@@ -159,13 +182,32 @@
       byId('docs').setAttribute('aria-pressed', String(label === 'documentation'));
       byId('active').setAttribute('aria-pressed', String(days === 7));
 
+      const invalid = repo === null;
+      const results = byId('results');
+      byId('repo').setAttribute('aria-invalid', String(invalid));
+      const error = byId('repo-error');
+      if (invalid && !error.textContent) {
+        error.textContent = '请输入 owner/repo 或 https://github.com/owner/repo，或清空此栏。';
+      } else if (!invalid) {
+        error.textContent = '';
+      }
+      byId('copy').disabled = invalid;
+      results.setAttribute('aria-disabled', String(invalid));
+      if (invalid) {
+        results.removeAttribute('href');
+        byId('query').value = '请先检查仓库格式';
+        byId('status').textContent = '';
+        byId('manual').hidden = true;
+        return;
+      }
+
       const query = terms.join(' ');
       // The personal /issues dashboard returns 404 for signed-out visitors.
       const url = new URL('https://github.com/search?type=issues');
       url.searchParams.set('q', query);
       byId('query').value = query;
-      if (byId('results').href !== url.href) {
-        byId('results').href = url.href;
+      if (results.href !== url.href) {
+        results.href = url.href;
         byId('status').textContent = '';
         byId('manual').hidden = true;
       }
@@ -194,6 +236,7 @@
     byId('copy').addEventListener('click', async () => {
       updateSearch();
       const link = byId('results').href;
+      if (!link) return;
       const manual = byId('manual');
       try {
         await navigator.clipboard.writeText(link);
@@ -211,6 +254,7 @@
     });
 
     byId('filters').addEventListener('submit', event => event.preventDefault());
+    byId('repo').addEventListener('input', updateSearch);
     byId('filters').addEventListener('change', updateSearch);
     window.addEventListener('pageshow', updateSearch);
     window.addEventListener('focus', updateSearch);
