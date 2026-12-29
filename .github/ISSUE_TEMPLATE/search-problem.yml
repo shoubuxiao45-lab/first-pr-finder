@@ -1,0 +1,32 @@
+name: 搜索问题
+description: 反馈筛选、仓库地址、搜索条件或复制链接的问题。
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这里的内容会公开。请用 `octocat/Hello-World` 等公开仓库替代私有仓库，检查搜索条件和截图，删去令牌、Cookie 和个人信息。
+  - type: textarea
+    id: steps
+    attributes:
+      label: 怎样重现？
+      description: 从打开页面开始，按顺序写下改过的筛选项、输入内容和点击的按钮。其余选项可写「默认」。
+      placeholder: |
+        1. 打开在线版，项目语言选 C++，其余默认。
+        2. 点击「只改文档」，再点一次。
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: 你期待看到什么？实际看到了什么？
+      description: 可以摘录「GitHub 搜索条件」中有出入的部分，或写下页面提示。若日期不符，请附上操作日期和时区。
+      placeholder: |
+        我希望标签恢复为「新手友好」。
+        实际看到的标签是……
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 浏览器和打开方式（选填）
+      placeholder: 例如手机 Safari 在线版，或电脑 Chrome 打开本地 index.html
