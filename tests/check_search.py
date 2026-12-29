@@ -69,6 +69,15 @@ def check(browser, width):
     assert search_terms(page) == scoped
     repo.fill("https://github.com/Octo-cat/Hello_World.js/")
     assert search_terms(page) == scoped
+    for no_owner, no_pr in [(True, True), (True, False), (False, True), (False, False)]:
+        page.locator("#unassigned").set_checked(no_owner)
+        page.locator("#unlinked").set_checked(no_pr)
+        terms = search_terms(page).split()
+        assert ("no:assignee" in terms) == no_owner
+        assert ("-linked:pr" in terms) == no_pr
+        assert "repo:Octo-cat/Hello_World.js" in terms
+        assert page.locator("#link-hint").is_visible() == no_pr
+    assert search_terms(page) == scoped
     page.click("#docs")
     assert search_terms(page) == scoped.replace("help wanted", "documentation")
     page.click("#docs")

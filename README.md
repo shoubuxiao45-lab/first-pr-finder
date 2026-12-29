@@ -19,6 +19,12 @@
 
 想优先找近期有讨论的任务，可以把「最近更新」设为 7、30 或 90 天。日期按 UTC 计算，包含今天。更新时间也可能来自标签变更等操作，请点进 Issue 确认维护者近期是否有回复。
 
+## 怎么减少重复认领
+
+「尚未指派」只检查有没有负责人。有时别人已经提交了 PR，Issue 依然无人指派。想避开这些任务，可以同时勾选「排除已关联 PR 的任务」。
+
+这个选项使用 GitHub 的 [`-linked:pr` 搜索条件](https://docs.github.com/en/search-github/searching-on-github/searching-issues-and-pull-requests#search-for-linked-issues-and-pull-requests)，只能排除建立了关闭关联的 PR。有人在评论里说正在处理，或只是提到某个 PR，仍可能出现在结果里。
+
 ## 从哪里开始
 
 - [适合入门且无人指派的 Issue](https://github.com/search?type=issues&q=is%3Aissue%20is%3Aopen%20archived%3Afalse%20no%3Aassignee%20label%3A%22good%20first%20issue%22%20sort%3Aupdated-desc)
