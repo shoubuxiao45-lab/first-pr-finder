@@ -4,7 +4,12 @@
 
 用中文筛选适合第一次贡献的 GitHub Issue。选好项目语言后，试试「只改文档」和「近期活跃」，就能找到最近一周有更新、带文档标签、尚未指派的任务。
 
-[![First PR Finder 搜索面板，已选择文档和最近七天](docs/preview.png)](https://shoubuxiao45-lab.github.io/first-pr-finder/)
+<a href="https://shoubuxiao45-lab.github.io/first-pr-finder/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/preview-dark.png">
+    <img src="docs/preview.png" width="760" alt="First PR Finder 搜索面板，已选择文档和最近七天">
+  </picture>
+</a>
 
 ## 使用方法
 
@@ -14,6 +19,8 @@
 4. 点击已选中的快捷按钮，即可还原原来的标签或时间范围。切换快捷筛选不会改变仓库、语言和指派状态。
 
 请使用仓库首页地址。粘贴 Issue 详情页等无效地址时，查看结果和复制链接会暂时停用，修正或清空后即可继续。页面只检查格式，仓库是否存在、是否有权访问需在 GitHub 确认。
+
+面板会跟随系统切换浅色和深色。用 Tab 键移动焦点，按空格键可切换快捷筛选和复选框。
 
 面板在浏览器内生成链接，不需要配置令牌，筛选时不发送网络请求。打开结果时，GitHub 会按最近更新时间排序并排除已归档的仓库。
 
@@ -41,7 +48,7 @@
 
 ## 本地验证
 
-只有运行测试需要 Python 和 Playwright。下面的检查覆盖四种屏幕宽度、仓库地址校验与恢复、快捷筛选的组合与还原、跨年与闰日、特殊字符编码，以及浏览器不允许写入剪贴板时的手动复制。
+只有运行测试需要 Python 和 Playwright。下面的检查覆盖四种屏幕宽度、浅色与深色模式、模拟强制颜色模式、键盘焦点、仓库地址校验与恢复、快捷筛选的组合与还原、跨年与闰日、特殊字符编码，以及浏览器不允许写入剪贴板时的手动复制。
 
 ```sh
 python -m pip install "playwright>=1.45"

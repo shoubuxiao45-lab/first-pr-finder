@@ -23,6 +23,33 @@ def search_terms(page):
     return query
 
 
+def check_keyboard(browser):
+    for scheme, forced in [("light", "none"), ("dark", "none"), ("dark", "active")]:
+        page = browser.new_page(color_scheme=scheme, forced_colors=forced)
+        page.goto(PAGE)
+        if forced == "none":
+            expect(page.locator("html")).to_have_css("color-scheme", scheme)
+        else:
+            expect(page.locator("body")).to_have_css("background-image", "none")
+        for selector in ("#docs", "#active", "#language", "#label", "#days", "#repo",
+                         "#unassigned", "#unlinked", "#results", "#copy", "footer a"):
+            page.keyboard.press("Tab")
+            control = page.locator(selector)
+            expect(control).to_be_focused()
+            expect(control).to_have_css("outline-style", "solid")
+            expect(control).to_have_css("outline-width", "3px")
+            if selector == "#docs":
+                page.keyboard.press("Space")
+                expect(control).to_have_attribute("aria-pressed", "true")
+        page.fill("#repo", "invalid")
+        expect(page.locator("#repo-error")).not_to_be_empty()
+        for width in (320, 390, 768, 1280):
+            page.set_viewport_size({"width": width, "height": 840})
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.close()
+        print(f"Keyboard and invalid state passed ({scheme}, forced colors {forced})")
+
+
 def check(browser, width):
     page = browser.new_page(viewport={"width": width, "height": 840})
     errors = []
@@ -136,6 +163,7 @@ def check(browser, width):
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(channel=os.getenv("CHROME_CHANNEL") or None)
+        check_keyboard(browser)
         for screen_width in (320, 390, 768, 1280):
             check(browser, screen_width)
         browser.close()
