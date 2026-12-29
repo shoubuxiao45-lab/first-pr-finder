@@ -1,12 +1,18 @@
 # First PR Finder
 
-在 GitHub 上找一个适合自己动手的 Issue。项目提供中文搜索面板和一份认领前的检查清单。
+**[打开在线版](https://shoubuxiao45-lab.github.io/first-pr-finder/)** · [下载单文件版](https://github.com/shoubuxiao45-lab/first-pr-finder/raw/refs/heads/main/index.html)
+
+用中文筛选适合第一次贡献的 GitHub Issue。选好项目语言后，试试「只改文档」和「近期活跃」，就能找到最近一周有更新、带文档标签、尚未指派的任务。
+
+[![First PR Finder 搜索面板，已选择文档和最近七天](docs/preview.png)](https://shoubuxiao45-lab.github.io/first-pr-finder/)
 
 ## 使用方法
 
-下载 [index.html](index.html)，用浏览器打开，选择项目语言和任务标签，点击「在 GitHub 查看结果」。搜索会排除已归档的仓库，按最近更新排序。
+1. 打开在线版，或下载 `index.html` 后在浏览器中打开。
+2. 选好语言和任务标签，点击「在 GitHub 查看结果」。也可复制搜索链接，保存为书签或发给朋友。
+3. 点击已选中的快捷按钮，即可还原原来的标签或时间范围。切换快捷筛选不会改变语言和指派状态。
 
-页面在本地生成搜索链接，不需要安装依赖或配置令牌。点击链接后才会访问 GitHub。
+面板在浏览器内生成链接，不需要配置令牌，筛选时不发送网络请求。打开结果时，GitHub 会按最近更新时间排序并排除已归档的仓库。
 
 想优先找近期有讨论的任务，可以把「最近更新」设为 7、30 或 90 天。日期按 UTC 计算，包含今天。更新时间也可能来自标签变更等操作，请点进 Issue 确认维护者近期是否有回复。
 
@@ -23,3 +29,13 @@
 4. 一次只解决一个问题，在 PR 中写清修改原因、关联的 Issue 和验证步骤。
 
 搜索语法见 [GitHub 文档](https://docs.github.com/zh/search-github/searching-on-github/searching-issues-and-pull-requests)。
+
+## 本地验证
+
+只有运行测试需要 Python 和 Playwright。下面的检查覆盖四种屏幕宽度、快捷筛选的组合与还原、跨年与闰日、特殊字符编码，以及浏览器不允许写入剪贴板时的手动复制。
+
+```sh
+python -m pip install "playwright>=1.45"
+python -m playwright install chromium
+python tests/check_search.py
+```
