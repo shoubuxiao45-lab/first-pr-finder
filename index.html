@@ -160,7 +160,8 @@
       byId('active').setAttribute('aria-pressed', String(days === 7));
 
       const query = terms.join(' ');
-      const url = new URL('https://github.com/issues');
+      // The personal /issues dashboard returns 404 for signed-out visitors.
+      const url = new URL('https://github.com/search?type=issues');
       url.searchParams.set('q', query);
       byId('query').value = query;
       if (byId('results').href !== url.href) {

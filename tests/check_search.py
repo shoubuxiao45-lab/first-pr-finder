@@ -13,9 +13,11 @@ PAGE = Path(__file__).resolve().parents[1].joinpath("index.html").as_uri()
 def search_terms(page):
     destination = urlsplit(page.locator("#results").get_attribute("href"))
     assert (destination.scheme, destination.netloc, destination.path) == (
-        "https", "github.com", "/issues"
+        "https", "github.com", "/search"
     )
-    query = parse_qs(destination.query)["q"][0]
+    params = parse_qs(destination.query)
+    assert params["type"] == ["issues"]
+    query = params["q"][0]
     assert page.locator("#query").inner_text() == query
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     return query
