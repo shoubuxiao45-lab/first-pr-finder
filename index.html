@@ -30,7 +30,8 @@
     }
     .availability { display: flex; flex-wrap: wrap; gap: 2px 24px; margin-top: 12px }
     .check { font-weight: 400; padding-block: 5px; cursor: pointer }
-    #link-hint { font-size: 13px; color: var(--dim) }
+    #link-hint, #share-hint { font-size: 13px; color: var(--dim) }
+    #share-hint { margin-top: 8px }
     .check input { width: 18px; height: 18px; margin: 0 8px 0 0; vertical-align: -3px }
     .scope { display: flex; align-items: baseline; gap: 4px 10px; flex-wrap: wrap; margin-top: 10px }
     .scope span { color: var(--dim); font-size: 13px; font-weight: 400 }
@@ -39,6 +40,9 @@
     #repo-error { color: #a52819; font-size: 14px; overflow-wrap: anywhere }
     .preview { margin: 24px 0 18px; border-radius: 12px; background: #edf6f3; padding: 14px 18px }
     .preview span { font-size: 13px; font-weight: 600; color: var(--teal) }
+    .preview-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+    #reset-filters { font-size: 13px; color: var(--teal); padding: 3px; background: transparent; border: 0 }
+    #reset-filters:hover { text-decoration: underline; text-underline-offset: 3px }
     output { display: block; overflow-wrap: anywhere; font: 14px/1.65 ui-monospace, Consolas, monospace; margin-top: 4px }
     .actions { display: flex; gap: 12px; align-items: stretch }
     button, .actions a {
@@ -68,8 +72,12 @@
     :focus-visible { outline: 3px solid #984900; outline-offset: 3px }
     footer { color: var(--dim); font-size: 14px; padding-top: 18px }
     @media (max-width: 620px) { .fields { grid-template-columns: 1fr; gap: 10px } }
+    @media (max-width: 560px) {
+      .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+      .actions a { grid-column: 1 / -1 }
+      .actions button { padding-inline: 6px }
+    }
     @media (max-width: 480px) {
-      .actions { flex-direction: column; gap: 8px }
       .shortcuts { gap: 8px; margin-bottom: 16px }
       .shortcuts button { padding: 10px; font-size: 14px }
       .shortcuts span { width: 100% }
@@ -137,7 +145,7 @@
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 10h4l3-7 4 14 3-7h4"/></svg>
           近期活跃
         </button>
-        <span>可叠加筛选，近期指最近 7 天。</span>
+        <span>文档会替换当前标签，近期指最近 7 天。</span>
       </div>
       <div class="fields">
         <label>项目语言
@@ -177,13 +185,18 @@
       </div>
       <p id="link-hint" hidden>仅排除已建立关闭关联的 PR，评论里提到的进展仍需手动查看。</p>
       <div class="preview">
-        <span>GitHub 搜索条件</span>
+        <div class="preview-heading">
+          <span>GitHub 搜索条件</span>
+          <button type="button" id="reset-filters">恢复默认</button>
+        </div>
         <output id="query" for="language label days repo unassigned unlinked"></output>
       </div>
       <div class="actions">
         <a id="results" target="_blank" rel="noopener noreferrer">在 GitHub 查看结果 ↗</a>
-        <button type="button" id="copy">复制搜索链接</button>
+        <button type="button" id="copy" aria-describedby="share-hint">复制搜索链接</button>
+        <button type="button" id="share" aria-describedby="share-hint">分享筛选</button>
       </div>
+      <p id="share-hint"></p>
       <p id="status" role="status"></p>
       <input type="text" id="manual" readonly hidden aria-label="可手动复制的搜索链接">
       <noscript>请启用 JavaScript，或使用 README 中的搜索链接。</noscript>
@@ -208,6 +221,56 @@
       const [, owner, name] = match;
       if (/^-|--|-$/.test(owner) || /^(\.|\.\.)$|\.git$/i.test(name)) return null;
       return owner + '/' + name;
+    }
+
+    const selects = ['language', 'label', 'days'];
+    const checks = ['unassigned', 'unlinked'];
+
+    function shareLink() {
+      const params = new URLSearchParams();
+      for (const id of selects) params.set(id, byId(id).value);
+      for (const id of checks) params.set(id, byId(id).checked ? '1' : '0');
+      const repo = parseRepo(byId('repo').value.trim());
+      if (repo) params.set('repo', repo);
+      return 'https://shoubuxiao45-lab.github.io/first-pr-finder/#' + params;
+    }
+
+    // Validate the whole fragment before applying anything, including repo scope.
+    function readFilters(hash) {
+      if (!hash) return new URLSearchParams();
+      if (hash.length > 512 || hash.startsWith('?') || !hash.split('&').every(pair => pair.includes('='))) return null;
+      const params = new URLSearchParams(hash);
+      const keys = [...params.keys()];
+      if (keys.length !== new Set(keys).size) return null;
+      const valid = keys.every(id => {
+        const value = params.get(id);
+        if (selects.includes(id)) return [...byId(id).options].some(o => o.value === value);
+        if (checks.includes(id)) return value === '1' || value === '0';
+        return id === 'repo' && parseRepo(value) !== null;
+      });
+      return valid ? params : null;
+    }
+
+    function restoreFilters() {
+      byId('filters').reset();
+      clearCopy();
+      const params = readFilters(location.hash.slice(1));
+      if (params) {
+        for (const id of selects) if (params.has(id)) byId(id).value = params.get(id);
+        for (const id of checks) if (params.has(id)) byId(id).checked = params.get(id) === '1';
+        if (params.has('repo')) byId('repo').value = parseRepo(params.get('repo'));
+      }
+      for (const sync of syncShortcuts) sync();
+      updateSearch();
+      if (!params) byId('status').textContent = '分享链接中的筛选条件无效，已恢复默认。';
+    }
+
+    let copyRequest = 0;
+    function clearCopy() {
+      copyRequest++;
+      byId('status').textContent = '';
+      byId('manual').hidden = true;
+      byId('manual').value = '';
     }
 
     function updateSearch() {
@@ -239,12 +302,15 @@
         error.textContent = '';
       }
       byId('copy').disabled = invalid;
+      byId('share').disabled = invalid;
+      byId('share-hint').textContent = repo
+        ? '两种链接都会包含仓库名。若不想透露，请先清空「指定仓库」。'
+        : '分享筛选会复制可编辑的链接，打开时按当天日期计算时间范围。';
       results.setAttribute('aria-disabled', String(invalid));
       if (invalid) {
         results.removeAttribute('href');
         byId('query').value = '请先检查仓库格式';
-        byId('status').textContent = '';
-        byId('manual').hidden = true;
+        clearCopy();
         return;
       }
 
@@ -255,14 +321,14 @@
       byId('query').value = query;
       if (results.href !== url.href) {
         results.href = url.href;
-        byId('status').textContent = '';
-        byId('manual').hidden = true;
+        clearCopy();
       }
     }
 
     function shortcut(buttonId, fieldId, value) {
       const field = byId(fieldId);
-      let previous = field.value;
+      const initial = field.options[0].value;
+      let previous = initial;
       byId(buttonId).addEventListener('click', () => {
         if (field.value === value) {
           field.value = previous;
@@ -275,37 +341,49 @@
       field.addEventListener('change', () => {
         if (field.value !== value) previous = field.value;
       });
+      return () => { previous = field.value === value ? initial : field.value; };
     }
 
-    shortcut('docs', 'label', 'documentation');
-    shortcut('active', 'days', '7');
+    const syncShortcuts = [
+      shortcut('docs', 'label', 'documentation'),
+      shortcut('active', 'days', '7'),
+    ];
 
-    byId('copy').addEventListener('click', async () => {
+    async function copyLink(share) {
       updateSearch();
-      const link = byId('results').href;
-      if (!link) return;
+      if (!byId('results').hasAttribute('href')) return;
+      clearCopy();
+      const request = copyRequest;
+      const link = share ? shareLink() : byId('results').href;
       const manual = byId('manual');
       try {
         await navigator.clipboard.writeText(link);
-        if (byId('results').href !== link) return;
-        manual.hidden = true;
-        byId('status').textContent = '已复制，可粘贴到浏览器或发给朋友。';
+        if (request !== copyRequest) return;
+        byId('status').textContent = share ? '已复制筛选链接，打开后可以继续调整。' : '已复制，可粘贴到浏览器或发给朋友。';
       } catch {
-        if (byId('results').href !== link) return;
+        if (request !== copyRequest) return;
         byId('status').textContent = '浏览器未允许自动复制，请手动复制下方链接。';
+        manual.setAttribute('aria-label', share ? '可手动复制的筛选链接' : '可手动复制的搜索链接');
         manual.value = link;
         manual.hidden = false;
         manual.focus();
         manual.select();
       }
-    });
+    }
 
+    byId('copy').addEventListener('click', () => copyLink(false));
+    byId('share').addEventListener('click', () => copyLink(true));
+    byId('reset-filters').addEventListener('click', () => {
+      if (location.hash) location.hash = '';
+      else restoreFilters();
+    });
+    window.addEventListener('hashchange', restoreFilters);
     byId('filters').addEventListener('submit', event => event.preventDefault());
     byId('repo').addEventListener('input', updateSearch);
     byId('filters').addEventListener('change', updateSearch);
     window.addEventListener('pageshow', updateSearch);
     window.addEventListener('focus', updateSearch);
-    updateSearch();
+    restoreFilters();
   </script>
 </body>
 </html>

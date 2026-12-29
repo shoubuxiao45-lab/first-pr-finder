@@ -23,6 +23,96 @@ def search_terms(page):
     return query
 
 
+def check_sharing(page):
+    default = search_terms(page)
+    page.evaluate("""Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: async text => { window.savedLink = text; } }
+    })""")
+    page.select_option("#label", "")
+    page.select_option("#days", "30")
+    page.uncheck("#unassigned")
+    page.check("#unlinked")
+    page.fill("#repo", " https://github.com/Octo-cat/Example.js/ ")
+    expect(page.locator("#share-hint")).to_contain_text("包含仓库名")
+    for language, encoded in (("C#", "C%23"), ("C++", "C%2B%2B")):
+        page.select_option("#language", language)
+        page.click("#share")
+        expect(page.locator("#status")).to_contain_text("已复制筛选链接")
+        shared = page.evaluate("window.savedLink")
+        fragment = urlsplit(shared).fragment
+        assert shared == "https://shoubuxiao45-lab.github.io/first-pr-finder/#" + fragment
+        assert encoded in fragment
+        assert parse_qs(fragment, keep_blank_values=True) == {
+            "language": [language], "days": ["30"], "label": [""], "repo": ["Octo-cat/Example.js"],
+            "unassigned": ["0"], "unlinked": ["1"],
+        }
+        assert not urlsplit(page.url).fragment
+
+    page.evaluate("() => { navigator.clipboard.writeText = async () => { throw Error('denied') } }")
+    page.click("#share")
+    manual = page.locator("#manual")
+    expect(manual).to_have_value(shared)
+    expect(manual).to_be_focused()
+    expect(manual).to_have_attribute("aria-label", "可手动复制的筛选链接")
+    page.click("#copy")
+    expect(manual).to_have_value(page.locator("#results").get_attribute("href"))
+    expect(manual).to_have_attribute("aria-label", "可手动复制的搜索链接")
+    # A pending clipboard request must not overwrite feedback for newer filters.
+    page.evaluate("() => { navigator.clipboard.writeText = () => new Promise(ok => window.finishCopy = ok) }")
+    page.click("#share")
+    page.select_option("#language", "Java")
+    page.evaluate("() => window.finishCopy()")
+    expect(page.locator("#status")).to_be_empty()
+    page.click("#reset-filters")
+    expect(manual).to_be_hidden()
+    assert search_terms(page) == default
+
+    # Only navigate locally. Reopen a day later to test the UTC date boundary.
+    page.clock.set_fixed_time("2024-03-07T00:01:00Z")
+    page.goto(PAGE + "#" + fragment)
+    page.reload()
+    scoped = ('is:issue is:open archived:false repo:Octo-cat/Example.js language:C++ '
+              '-linked:pr updated:>=2024-02-07 sort:updated-desc')
+    assert search_terms(page) == scoped
+    page.select_option("#label", "documentation")
+    page.select_option("#days", "7")
+    page.click("#docs")
+    page.click("#active")
+    assert search_terms(page) == scoped
+    for shortcut in ("#docs", "#active", "#docs", "#active"):
+        page.click(shortcut)
+    assert search_terms(page) == scoped
+    page.click("#reset-filters")
+    expect(page.locator("#query")).to_have_text(default)
+    assert not urlsplit(page.url).fragment
+    page.go_back()
+    expect(page.locator("#query")).to_have_text(scoped)
+
+    page.goto(PAGE + "#language=C%23&label=documentation&days=7")
+    expect(page.locator("#query")).to_have_text(
+        'is:issue is:open archived:false language:C# label:"documentation" '
+        'no:assignee updated:>=2024-03-01 sort:updated-desc'
+    )
+    page.click("#docs")
+    page.click("#active")
+    assert search_terms(page) == default.replace('label:', 'language:C# label:')
+    page.evaluate("Object.defineProperty(navigator, 'clipboard', { value: undefined })")
+    page.click("#share")
+    expect(manual).to_be_visible()
+    assert "repo=" not in manual.input_value()
+
+    for invalid in ("days=8", "days", "days=7&days=30", "days=7&%64ays=7", "label=unknown",
+                    "language=C++", "unassigned=true", "unlinked=2", "unknown=1",
+                    "days=" + "7" * 520, "repo=owner/name%20is:closed", "repo=owner/name&repo=other/name", "repo=%ZZ"):
+        page.evaluate("""hash => new Promise(resolve => {
+            window.addEventListener("hashchange", () => resolve(), {once: true});
+            location.hash = hash;
+        })""", "days=30&" + invalid if invalid.startswith("label=") else "label=bug&" + invalid)
+        expect(page.locator("#status")).to_contain_text("无效")
+        assert search_terms(page) == default
+        expect(manual).to_be_hidden()
+
+
 def check_keyboard(browser):
     for scheme, forced in [("light", "none"), ("dark", "none"), ("dark", "active")]:
         page = browser.new_page(color_scheme=scheme, forced_colors=forced)
@@ -32,7 +122,8 @@ def check_keyboard(browser):
         else:
             expect(page.locator("body")).to_have_css("background-image", "none")
         for selector in ("#docs", "#active", "#language", "#label", "#days", "#repo",
-                         "#unassigned", "#unlinked", "#results", "#copy", "footer a"):
+                         "#unassigned", "#unlinked", "#reset-filters", "#results", "#copy",
+                         "#share", "footer a"):
             page.keyboard.press("Tab")
             control = page.locator(selector)
             expect(control).to_be_focused()
@@ -133,6 +224,7 @@ def check(browser, width):
         expect(repo).to_have_attribute("aria-invalid", "true")
         expect(page.locator("#repo-error")).to_contain_text("owner/repo")
         expect(page.locator("#copy")).to_be_disabled()
+        expect(page.locator("#share")).to_be_disabled()
         expect(page.locator("#results")).to_have_attribute("aria-disabled", "true")
         assert page.locator("#results").get_attribute("href") is None
         expect(page.locator("#manual")).to_be_hidden()
@@ -141,6 +233,7 @@ def check(browser, width):
     repo.fill("a" * 39 + "/" + "b" * 100)
     expect(page.locator("#repo-error")).to_be_empty()
     expect(page.locator("#copy")).to_be_enabled()
+    expect(page.locator("#share")).to_be_enabled()
     assert "repo:" + repo.input_value() in search_terms(page)
     repo.fill("   ")
     assert search_terms(page) == original
@@ -155,6 +248,7 @@ def check(browser, width):
     assert search_terms(page) == (
         'is:issue is:open archived:false label:"good first issue" no:assignee sort:updated-desc'
     )
+    check_sharing(page)
     assert not errors, errors
     page.close()
     print(f"{width}px passed")
