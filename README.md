@@ -18,8 +18,8 @@
 
 ## 从哪里开始
 
-- [适合入门且无人指派的 Issue](https://github.com/issues?q=is%3Aissue%20is%3Aopen%20archived%3Afalse%20no%3Aassignee%20label%3A%22good%20first%20issue%22%20sort%3Aupdated-desc)
-- [需要补充文档的 Issue](https://github.com/issues?q=is%3Aissue%20is%3Aopen%20archived%3Afalse%20no%3Aassignee%20label%3Adocumentation%20sort%3Aupdated-desc)
+- [适合入门且无人指派的 Issue](https://github.com/search?type=issues&q=is%3Aissue%20is%3Aopen%20archived%3Afalse%20no%3Aassignee%20label%3A%22good%20first%20issue%22%20sort%3Aupdated-desc)
+- [需要补充文档的 Issue](https://github.com/search?type=issues&q=is%3Aissue%20is%3Aopen%20archived%3Afalse%20no%3Aassignee%20label%3Adocumentation%20sort%3Aupdated-desc)
 
 ## 认领前检查
 
