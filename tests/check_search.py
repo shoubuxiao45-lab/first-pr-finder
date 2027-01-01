@@ -40,7 +40,7 @@ def check_sharing(page):
         expect(page.locator("#status")).to_contain_text("已复制筛选链接")
         shared = page.evaluate("window.savedLink")
         fragment = urlsplit(shared).fragment
-        assert shared == "https://shoubuxiao45-lab.github.io/first-pr-finder/#" + fragment
+        assert shared == "https://mingqian-lab.github.io/first-pr-finder/#" + fragment
         assert encoded in fragment
         assert parse_qs(fragment, keep_blank_values=True) == {
             "language": [language], "days": ["30"], "label": [""], "repo": ["Octo-cat/Example.js"],

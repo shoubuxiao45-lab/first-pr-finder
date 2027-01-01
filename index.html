@@ -215,7 +215,7 @@
       <noscript>请启用 JavaScript，或使用 README 中的搜索链接。</noscript>
     </form>
     <footer><span data-en="Someone may already be working on an unassigned issue. Check recent comments, linked PRs and the project’s contribution guidelines before you start.">无人指派的任务也可能有人在做。动手前，先看最新讨论、关联的 PR 和项目贡献指南。</span>
-      <a href="https://github.com/shoubuxiao45-lab/first-pr-finder" target="_blank" rel="noopener noreferrer" data-en="Source code ↗">项目源码 ↗</a>
+      <a href="https://github.com/mingqian-lab/first-pr-finder" target="_blank" rel="noopener noreferrer" data-en="Source code ↗">项目源码 ↗</a>
     </footer>
   </main>
   <script>
@@ -289,7 +289,7 @@
       for (const id of checks) params.set(id, byId(id).checked ? '1' : '0');
       const repo = parseRepo(byId('repo').value.trim());
       if (repo) params.set('repo', repo);
-      const page = 'https://shoubuxiao45-lab.github.io/first-pr-finder/';
+      const page = 'https://mingqian-lab.github.io/first-pr-finder/';
       return page + (english ? '?lang=en' : '') + '#' + params;
     }
 

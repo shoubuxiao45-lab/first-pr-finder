@@ -1,16 +1,16 @@
 # 第一次提 PR，先从一个失效的下载链接学起
 
-PR（Pull Request）是你把一组改动交给项目维护者，请他们审阅并考虑合并的方式。可以先看我在自己仓库里合并的 [TLYZ-3D #2](https://github.com/shoubuxiao45-lab/TLYZ-3D/pull/2)。这个问题已经修好，读一遍就好，无需留言或重复提交。
+PR（Pull Request）是你把一组改动交给项目维护者，请他们审阅并考虑合并的方式。可以先看我在自己仓库里合并的 [TLYZ-3D #2](https://github.com/mingqian-lab/TLYZ-3D/pull/2)。这个问题已经修好，读一遍就好，无需留言或重复提交。
 
 ## 1. 判断任务适不适合你
 
-用 [First PR Finder](https://shoubuxiao45-lab.github.io/first-pr-finder/) 找到感兴趣的 Issue（问题报告）后，先读项目的 `CONTRIBUTING.md` 和最近的讨论。看看有没有人正在做，搜一下是否已有相关 PR。项目要求先认领时，按它的流程来。
+用 [First PR Finder](https://mingqian-lab.github.io/first-pr-finder/) 找到感兴趣的 Issue（问题报告）后，先读项目的 `CONTRIBUTING.md` 和最近的讨论。看看有没有人正在做，搜一下是否已有相关 PR。项目要求先认领时，按它的流程来。
 
 动手前，试着回答三个问题。谁遇到了什么麻烦？我能重现吗？改完后怎么知道修好了？如果你能回答这三个问题，而且改动范围很小，就适合拿来练手。
 
 ## 2. 找到依据，再决定改哪里
 
-打开案例的 [Files changed](https://github.com/shoubuxiao45-lab/TLYZ-3D/pull/2/files)，对照两份 README 里带 `-` 和 `+` 的行。项目首页和图书馆复核页原来都链接到了 `fureng.glb`，而 [v1.1.0 发布清单](https://github.com/shoubuxiao45-lab/TLYZ-3D/releases/tag/v1.1.0)里的文件叫 `furen.glb`。跟随重定向检查后，旧地址返回 404（找不到文件），新地址返回 200（请求成功）。
+打开案例的 [Files changed](https://github.com/mingqian-lab/TLYZ-3D/pull/2/files)，对照两份 README 里带 `-` 和 `+` 的行。项目首页和图书馆复核页原来都链接到了 `fureng.glb`，而 [v1.1.0 发布清单](https://github.com/mingqian-lab/TLYZ-3D/releases/tag/v1.1.0)里的文件叫 `furen.glb`。跟随重定向检查后，旧地址返回 404（找不到文件），新地址返回 200（请求成功）。
 
 为什么只改这两处？工程目录 `TLYZ-3D/review/fureng/` 本来就叫 `fureng`。如果把 README 里的 `fureng` 全部替换成 `furen`，首页的图片和复核页链接也会出错。
 

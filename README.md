@@ -1,10 +1,10 @@
 # First PR Finder
 
-**[打开在线版](https://shoubuxiao45-lab.github.io/first-pr-finder/)** · [下载单文件版](https://github.com/shoubuxiao45-lab/first-pr-finder/raw/refs/heads/main/index.html) · [第一次提 PR](docs/first-pr.md) · [English](README.en.md)
+**[打开在线版](https://mingqian-lab.github.io/first-pr-finder/)** · [下载单文件版](https://github.com/mingqian-lab/first-pr-finder/raw/refs/heads/main/index.html) · [第一次提 PR](docs/first-pr.md) · [English](README.en.md)
 
-用中文筛选适合第一次贡献的 GitHub Issue。选好项目语言后，试试[最近一周更新的文档任务](https://shoubuxiao45-lab.github.io/first-pr-finder/#label=documentation&days=7&unassigned=1&unlinked=1)，可以直接排除已指派或已关联 PR 的 Issue。
+用中文筛选适合第一次贡献的 GitHub Issue。选好项目语言后，试试[最近一周更新的文档任务](https://mingqian-lab.github.io/first-pr-finder/#label=documentation&days=7&unassigned=1&unlinked=1)，可以直接排除已指派或已关联 PR 的 Issue。
 
-<a href="https://shoubuxiao45-lab.github.io/first-pr-finder/">
+<a href="https://mingqian-lab.github.io/first-pr-finder/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/preview-dark.png">
     <img src="docs/preview.png" width="760" alt="First PR Finder 搜索面板，已选择文档和最近七天">
@@ -13,7 +13,7 @@
 
 ## 使用方法
 
-1. 打开在线版，或下载 `index.html` 后在浏览器中打开。页面默认中文，右上角可以切换到[英文版](https://shoubuxiao45-lab.github.io/first-pr-finder/?lang=en)。切换时保留当前筛选条件。
+1. 打开在线版，或下载 `index.html` 后在浏览器中打开。页面默认中文，右上角可以切换到[英文版](https://mingqian-lab.github.io/first-pr-finder/?lang=en)。切换时保留当前筛选条件。
 2. 选好语言和任务标签。想在某个项目里找任务，可在「指定仓库」输入 `octocat/Hello-World` 或粘贴 `https://github.com/octocat/Hello-World`。留空即可搜索所有仓库。
 3. 点击「在 GitHub 查看结果」。想直接打开相同的 GitHub 查询，可用「复制搜索链接」，其中的起始日期固定不变。
 4. 点击已选中的快捷按钮，即可还原原来的标签或时间范围。切换快捷筛选不会改变仓库、语言和指派状态。

@@ -1,8 +1,8 @@
 # First PR Finder
 
-**[Open First PR Finder in English](https://shoubuxiao45-lab.github.io/first-pr-finder/?lang=en)** · [中文说明](README.md)
+**[Open First PR Finder in English](https://mingqian-lab.github.io/first-pr-finder/?lang=en)** · [中文说明](README.md)
 
-Find open GitHub issues by language, label and recent activity. You can also [download the standalone page](https://github.com/shoubuxiao45-lab/first-pr-finder/raw/refs/heads/main/index.html), open it locally and select **English** at the top. Filtering runs in your browser without a token or network requests.
+Find open GitHub issues by language, label and recent activity. You can also [download the standalone page](https://github.com/mingqian-lab/first-pr-finder/raw/refs/heads/main/index.html), open it locally and select **English** at the top. Filtering runs in your browser without a token or network requests.
 
 1. Choose a programming language, issue label and update window. Select **Docs only** or **Last 7 days** a second time to restore the previous selection.
 2. Optionally enter `owner/repo` or a GitHub repository URL. The page checks the format only. GitHub determines which repositories you can access.

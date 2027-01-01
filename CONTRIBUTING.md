@@ -6,7 +6,7 @@
 
 先看看页面上的「GitHub 搜索条件」。结果数量会随时间变化，写清哪一项条件有出入更容易定位问题。
 
-在 [已有 Issue](https://github.com/shoubuxiao45-lab/first-pr-finder/issues) 里搜一下关键词。如果已有相同问题，可以补充复现步骤。也可以[填写搜索问题表单](https://github.com/shoubuxiao45-lab/first-pr-finder/issues/new?template=search-problem.yml)。请用公开仓库举例，避免透露私有仓库名或登录信息。
+在 [已有 Issue](https://github.com/mingqian-lab/first-pr-finder/issues) 里搜一下关键词。如果已有相同问题，可以补充复现步骤。也可以[填写搜索问题表单](https://github.com/mingqian-lab/first-pr-finder/issues/new?template=search-problem.yml)。请用公开仓库举例，避免透露私有仓库名或登录信息。
 
 ## 想动手改一处？
 
